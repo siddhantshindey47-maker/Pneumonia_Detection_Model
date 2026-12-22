@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PneumoCare — Pneumonia Awareness &amp; X-Ray Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="#top" class="brand">
+                <span class="brand-dot"></span>
+                <span>PneumoCare</span>
+            </a>
+
+            <nav id="navLinks" class="nav-links">
+                <a href="#analyze">X-Ray Analysis</a>
+                <a href="#types">Types</a>
+                <a href="#self-check">Symptom Check</a>
+                <a href="#prevention">Prevention</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+
+            <div class="nav-controls">
+                <button type="button" id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button type="button" id="menuToggle" class="icon-btn menu-btn" aria-label="Open menu">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="reveal">
+                    <span class="badge">Educational Screening &amp; Awareness Platform</span>
+                    <h1>Understand Pneumonia &amp; Screen Chest X-Rays in Seconds</h1>
+                    <p class="hero-sub">
+                        Explore interactive guides on lung health, check common warning signs with our
+                        self-assessment tool, and upload a chest X-ray for an instant preliminary screening report.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#analyze" class="btn btn-primary">Upload X-Ray</a>
+                        <a href="#self-check" class="btn btn-secondary">Take Symptom Check</a>
+                    </div>
+
+                    <div class="hero-metrics">
+                        <div class="metric">
+                            <strong>92.6%</strong>
+                            <span>Validation Accuracy</span>
+                        </div>
+                        <div class="metric">
+                            <strong>&lt; 2 sec</strong>
+                            <span>Typical Screening Time</span>
+                        </div>
+                        <div class="metric">
+                            <strong>Private</strong>
+                            <span>Processed Per Request</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-card reveal">
+                    <div class="stat-item">
+                        <span class="stat-label">Quick Awareness</span>
+                        <strong>Viral, Bacterial &amp; Fungal</strong>
+                        <p>Inflames the air sacs (alveoli) in one or both lungs, causing fluid or pus buildup that makes breathing harder.</p>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-label">Interactive X-Ray Viewer</span>
+                        <strong>Adjust &amp; Inspect Scans</strong>
+                        <p>Upload a JPG or PNG chest X-ray, fine-tune contrast or invert tones, and generate a printable summary report.</p>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-label">Session History</span>
+                        <strong>Compare Multiple Scans</strong>
+                        <p>Review earlier uploads from this session to quickly compare results side by side.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- X-Ray Upload & Analysis -->
+        <section id="analyze" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Chest X-Ray Analysis</h2>
+                    <p>Upload a chest X-ray image (JPG, JPEG, or PNG) to check for indicators of pneumonia and view actionable next steps.</p>
+                </div>
+
+                <div class="analyzer-grid">
+                    <!-- Upload Card -->
+                    <div class="card upload-card reveal">
+                        <div id="dropZone" class="drop-zone">
+                            <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" hidden>
+
+                            <div id="uploadPrompt" class="upload-prompt">
+                                <div class="upload-icon">+</div>
+                                <h3>Drag &amp; drop X-ray here</h3>
+                                <p>or click to browse from your device</p>
+                                <span class="file-hint">Supports JPG, JPEG, PNG • Best with clear frontal X-rays</span>
+                            </div>
+
+                            <div id="previewContainer" class="preview-container hidden">
+                                <div class="viewer-frame">
+                                    <img id="imagePreview" alt="Uploaded chest X-ray preview">
+                                    <div id="scanBeam" class="scan-beam hidden"></div>
+                                </div>
+                                <div class="viewer-meta">
+                                    <span id="fileNameLabel" class="file-name"></span>
+                                    <button type="button" id="removeBtn" class="btn-link">Replace image</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Image Adjustment Controls -->
+                        <div id="viewerControls" class="viewer-controls hidden">
+                            <div class="control-row">
+                                <label for="brightnessSlider">Brightness</label>
+                                <input type="range" id="brightnessSlider" min="60" max="150" value="100">
+                                <span id="brightnessVal">100%</span>
+                            </div>
+                            <div class="control-row">
+                                <label for="contrastSlider">Contrast</label>
+                                <input type="range" id="contrastSlider" min="60" max="160" value="100">
+                                <span id="contrastVal">100%</span>
+                            </div>
+                            <div class="control-actions">
+                                <button type="button" id="invertBtn" class="chip-btn">Invert Colors</button>
+                                <button type="button" id="resetViewBtn" class="chip-btn">Reset View</button>
+                            </div>
+                            <p class="viewer-note">Display adjustments are for your visual inspection only and do not alter the analysis.</p>
+                        </div>
+
+                        <div class="upload-actions">
+                            <button type="button" id="analyzeBtn" class="btn btn-primary btn-full" disabled>
+                                Analyze X-Ray
+                            </button>
+                        </div>
+
+                        <div id="errorBox" class="alert alert-error hidden"></div>
+                    </div>
+
+                    <!-- Result Card -->
+                    <div class="card result-card reveal" id="printableReport">
+                        <div id="resultPlaceholder" class="result-placeholder">
+                            <div class="placeholder-circle"></div>
+                            <h3>Ready to Analyze</h3>
+                            <p>Upload a chest X-ray image and click <strong>Analyze X-Ray</strong> to receive a preliminary assessment, probability breakdown, and care guidance.</p>
+                        </div>
+
+                        <div id="loadingState" class="loading-state hidden">
+                            <div class="spinner"></div>
+                            <h3>Analyzing X-Ray...</h3>
+                            <p>Reviewing lung patterns and preparing your report.</p>
+                        </div>
+
+                        <div id="resultContent" class="result-content hidden">
+                            <div class="result-top-row">
+                                <div id="resultBadge" class="result-badge"></div>
+                                <span id="reportTimestamp" class="report-time"></span>
+                            </div>
+
+                            <h3 id="resultTitle" class="result-title"></h3>
+                            <p id="resultSummary" class="result-summary"></p>
+
+                            <div class="prob-section">
+                                <div class="prob-row">
+                                    <span>Normal</span>
+                                    <span id="normalPct">0%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div id="normalBar" class="progress-fill fill-normal"></div>
+                                </div>
+
+                                <div class="prob-row">
+                                    <span>Pneumonia</span>
+                                    <span id="pneumoniaPct">0%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div id="pneumoniaBar" class="progress-fill fill-pneumonia"></div>
+                                </div>
+                            </div>
+
+                            <div class="recommendations">
+                                <h4>Recommended Next Steps</h4>
+                                <ul id="recommendationList"></ul>
+                            </div>
+
+                            <div class="report-actions no-print">
+                                <button type="button" id="copySummaryBtn" class="btn btn-secondary btn-sm">Copy Summary</button>
+                                <button type="button" id="printReportBtn" class="btn btn-secondary btn-sm">Print / Save PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session History -->
+                <div id="historySection" class="history-section hidden no-print">
+                    <div class="history-header">
+                        <h3>Recent Scans (This Session)</h3>
+                        <button type="button" id="clearHistoryBtn" class="btn-link">Clear history</button>
+                    </div>
+                    <div id="historyGrid" class="history-grid"></div>
+                </div>
+
+                <p class="disclaimer">
+                    <strong>Medical Disclaimer:</strong> PneumoCare is an educational and awareness screening tool only.
+                    It is not a medical diagnosis and must not replace clinical evaluation by a qualified healthcare professional.
+                </p>
+            </div>
+        </section>
+
+        <!-- Interactive Types Comparison -->
+        <section id="types" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Understanding the Types of Pneumonia</h2>
+                    <p>Switch between tabs below to compare common causes, how symptoms appear, and typical clinical treatments.</p>
+                </div>
+
+                <div class="tabs-wrapper reveal">
+                    <div class="tab-buttons" role="tablist">
+                        <button type="button" class="tab-btn active" data-tab="bacterial" role="tab">Bacterial</button>
+                        <button type="button" class="tab-btn" data-tab="viral" role="tab">Viral</button>
+                        <button type="button" class="tab-btn" data-tab="fungal" role="tab">Fungal</button>
+                    </div>
+
+                    <div id="tab-bacterial" class="tab-panel active">
+                        <div class="tab-grid">
+                            <div>
+                                <h3>Bacterial Pneumonia</h3>
+                                <p>Most commonly caused by <em>Streptococcus pneumoniae</em>. It often affects a specific lobe of the lung and can come on rapidly with stronger symptoms.</p>
+                                <ul class="check-list">
+                                    <li><strong>Onset:</strong> Sudden, often within 24–48 hours</li>
+                                    <li><strong>Key signs:</strong> High fever, shaking chills, productive cough with yellow/green mucus</li>
+                                    <li><strong>Typical care:</strong> Prescribed antibiotics, rest, fluids, and fever management</li>
+                                </ul>
+                            </div>
+                            <div class="tab-callout">
+                                <span class="stat-label">Important Note</span>
+                                <p>Always finish the full course of prescribed antibiotics—even if you start feeling better after a few days—to prevent relapse and resistance.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-viral" class="tab-panel">
+                        <div class="tab-grid">
+                            <div>
+                                <h3>Viral Pneumonia</h3>
+                                <p>Caused by respiratory viruses such as influenza, RSV, or coronaviruses. Symptoms generally develop more gradually and tend to be milder, though they can become severe in high-risk groups.</p>
+                                <ul class="check-list">
+                                    <li><strong>Onset:</strong> Gradual, often resembling a cold or flu at first</li>
+                                    <li><strong>Key signs:</strong> Dry cough, mild-to-moderate fever, headache, body aches, fatigue</li>
+                                    <li><strong>Typical care:</strong> Supportive rest, hydration, and antiviral medication when indicated</li>
+                                </ul>
+                            </div>
+                            <div class="tab-callout">
+                                <span class="stat-label">Important Note</span>
+                                <p>Antibiotics do not treat viruses directly. Watch closely for worsening shortness of breath, as secondary bacterial infections can occasionally follow.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-fungal" class="tab-panel">
+                        <div class="tab-grid">
+                            <div>
+                                <h3>Fungal Pneumonia</h3>
+                                <p>Less common than bacterial or viral forms. It typically occurs after inhaling fungal spores from soil or bird droppings, most often affecting people with weakened immune systems or chronic lung disease.</p>
+                                <ul class="check-list">
+                                    <li><strong>Onset:</strong> Slow and persistent over days to weeks</li>
+                                    <li><strong>Key signs:</strong> Ongoing cough, low-grade fever, chest discomfort, unexplained fatigue</li>
+                                    <li><strong>Typical care:</strong> Targeted antifungal therapy guided by a physician</li>
+                                </ul>
+                            </div>
+                            <div class="tab-callout">
+                                <span class="stat-label">Important Note</span>
+                                <p>Because symptoms overlap with other lung conditions, doctors often combine imaging with lab tests to confirm the exact cause.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Symptom Self-Check -->
+        <section id="self-check" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Quick Symptom Self-Check</h2>
+                    <p>Select any symptoms you are currently experiencing to get general guidance on when to seek care.</p>
+                </div>
+
+                <div class="card self-check-card reveal">
+                    <div class="check-grid">
+                        <label class="symptom-option">
+                            <input type="checkbox" class="symptom-cb" value="mild">
+                            <span>Persistent cough (dry or with mucus)</span>
+                        </label>
+                        <label class="symptom-option">
+                            <input type="checkbox" class="symptom-cb" value="mild">
+                            <span>Fever, sweating, or chills</span>
+                        </label>
+                        <label class="symptom-option">
+                            <input type="checkbox" class="symptom-cb" value="mild">
+                            <span>Unusual fatigue or muscle aches</span>
+                        </label>
+                        <label class="symptom-option">
+                            <input type="checkbox" class="symptom-cb" value="moderate">
+                            <span>Chest pain when breathing deeply or coughing</span>
+                        </label>
+                        <label class="symptom-option">
+                            <input type="checkbox" class="symptom-cb" value="urgent">
+                            <span>Difficulty breathing or rapid, shallow breaths</span>
+                        </label>
+                        <label class="symptom-option">
+                            <input type="checkbox" class="symptom-cb" value="urgent">
+                            <span>Bluish lips, confusion, or severe dizziness</span>
+                        </label>
+                    </div>
+
+                    <div id="selfCheckResult" class="self-check-result">
+                        <strong>Select symptoms above</strong> to see general guidance.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prevention -->
+        <section id="prevention" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>How to Protect Your Lungs</h2>
+                    <p>Everyday preventive habits can significantly reduce your risk of respiratory infections.</p>
+                </div>
+
+                <div class="cards-3 reveal">
+                    <div class="info-card">
+                        <h3>Stay Vaccinated</h3>
+                        <p>Ask a doctor about seasonal flu and pneumococcal vaccines—especially important for young children, older adults, and people with chronic conditions.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Practice Hygiene</h3>
+                        <p>Wash hands thoroughly with soap and water, cover coughs and sneezes, and clean frequently touched surfaces during peak illness seasons.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Support Lung Health</h3>
+                        <p>Avoid smoking and secondhand smoke, manage asthma or diabetes consistently, stay hydrated, and prioritize restful sleep.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Accordion -->
+        <section id="faq" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Frequently Asked Questions</h2>
+                    <p>Helpful answers about pneumonia, chest X-rays, and how to use this screening tool.</p>
+                </div>
+
+                <div class="faq-list reveal">
+                    <div class="faq-item">
+                        <button type="button" class="faq-question">
+                            <span>Can this tool replace a doctor or radiologist?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            <p>No. PneumoCare is strictly an educational screening aid. A qualified physician considers your symptoms, physical exam, medical history, and sometimes lab tests alongside a full clinical radiology review to make a diagnosis.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-question">
+                            <span>What kind of X-ray image works best?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            <p>Clear, frontal (PA or AP) chest X-rays in JPG, JPEG, or PNG format without heavy cropping, glare, or tilted phone-camera distortion give the most reliable visual assessment.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-question">
+                            <span>Is pneumonia always contagious?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            <p>The bacteria and viruses that commonly cause pneumonia can spread through respiratory droplets from coughing or sneezing. Fungal pneumonia generally is not spread from person to person.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-question">
+                            <span>Are my uploaded X-ray images stored anywhere?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            <p>No. Uploaded images are analyzed in memory per request and are not saved to a database or disk. Your recent scan history stays only in your browser tab until you refresh or clear it.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p><strong>PneumoCare</strong> — Interactive Pneumonia Awareness &amp; Chest X-Ray Screening</p>
+            <p class="footer-note">Always consult a qualified healthcare professional for medical advice, diagnosis, or treatment.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast hidden">Summary copied to clipboard</div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
